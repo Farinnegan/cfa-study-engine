@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#302b63">
+    <title>CFA Corporate Issuers | Learning Engine</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            color: #fff;
+            min-height: 100vh;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+
+        /* Header Stats */
+        .header-stats {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: rgba(0,0,0,0.3);
+            backdrop-filter: blur(10px);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: bold;
+        }
+
+        .stat-item.xp { color: #ffd700; }
+        .stat-item.streak { color: #ff6b35; }
+        .stat-item.progress { color: #00d26a; }
+
+        /* Main Container */
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+            padding: 80px 20px 100px;
+        }
+
+        /* Mode Selection Screen */
+        .mode-screen {
+            text-align: center;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .welcome-title {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-subtitle {
+            color: #888;
+            margin-bottom: 30px;
+            font-size: 1rem;
+        }
+
+        .mode-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        .mode-card {
+            background: rgba(255,255,255,0.05);
+            border: 2px solid rgba(255,255,255,0.1);
+            border-radius: 16px;
+            padding: 25px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .mode-card:hover, .mode-card:active {
+            background: rgba(255,255,255,0.1);
+            transform: translateY(-2px);
+            border-color: #667eea;
+        }
+
+        .mode-icon {
+            font-size: 2.5rem;
+            width: 60px;
+            text-align: center;
+        }
+
+        .mode-info h3 {
+            font-size: 1.3rem;
+            margin-bottom: 5px;
+        }
+
+        .mode-info p {
+            color: #888;
+            font-size: 0.9rem;
+        }
+
+        /* Learning Flow Screen */
+        .learning-screen {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .progress-bar-container {
+            background: rgba(255,255,255,0.1);
+            height: 6px;
+            border-radius: 3px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s;
+        }
+
+        .card-counter {
+            text-align: center;
+            color: #888;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .flashcard {
+            background: rgba(255,255,255,0.08);
+            border-radius: 20px;
+            padding: 30px;
+            min-height: 400px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .card-topic {
+            font-size: 0.8rem;
+            color: #667eea;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .card-title {
+            font-size: 1.6rem;
+            font-weight: bold;
+            line-height: 1.3;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            margin-top: 10px;
+            text-transform: uppercase;
+        }
+
+        .badge-critical { background: #ff4757; }
+        .badge-high { background: #ffa502; color: #000; }
+
+        .definition-section {
+            background: rgba(102, 126, 234, 0.15);
+            border-left: 4px solid #667eea;
+            padding: 20px;
+            border-radius: 0 12px 12px 0;
+            margin: 15px 0;
+            flex-grow: 1;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            color: #667eea;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .definition-text {
+            font-size: 1.1rem;
+            line-height: 1.6;
+        }
+
+        .formula-section {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255,255,255,0.2);
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            text-align: center;
+            display: none;
+        }
+
+        .formula-section.visible {
+            display: block;
+            animation: slideUp 0.3s ease-out;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .formula-text {
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+        }
+
+        .formula-vars {
+            font-size: 0.8rem;
+            color: #888;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 18px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: #00d26a;
+            color: #000;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: #000;
+        }
+
+        .btn-danger {
+            background: #ff4757;
+            color: white;
+        }
+
+        /* Quiz Screen */
+        .quiz-screen {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .quiz-question-box {
+            background: rgba(255,255,255,0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .quiz-concept {
+            font-size: 0.85rem;
+            color: #667eea;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .quiz-question {
+            font-size: 1.2rem;
+            line-height: 1.5;
+        }
+
+        .quiz-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .quiz-option {
+            padding: 18px;
+            background: rgba(255,255,255,0.08);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-align: left;
+            font-size: 1rem;
+            color: white;
+        }
+
+        .quiz-option:hover {
+            border-color: #667eea;
+            background: rgba(255,255,255,0.12);
+        }
+
+        .quiz-option.correct {
+            background: #00d26a;
+            color: #000;
+            border-color: #00d26a;
+        }
+
+        .quiz-option.wrong {
+            background: #ff4757;
+            border-color: #ff4757;
+        }
+
+        .quiz-option.disabled {
+            pointer-events: none;
+            opacity: 0.6;
+        }
+
+        /* Rapid Fire Screen */
+        .rapid-screen {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .timer-circle {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+
+        .timer-svg {
+            transform: rotate(-90deg);
+        }
+
+        .timer-bg {
+            fill: none;
+            stroke: rgba(255,255,255,0.1);
+            stroke-width: 8;
+        }
+
+        .timer-progress {
+            fill: none;
+            stroke: #ff6b35;
+            stroke-width: 8;
+            stroke-linecap: round;
+            transition: stroke-dashoffset 0.1s linear;
+        }
+
+        .timer-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 1.8rem;
+            font-weight: bold;
+        }
+
+        .mcq-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        /* Hard Mode Screen */
+        .hard-screen {
+            display: none;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .hard-input {
+            width: 100%;
+            padding: 20px;
+            font-size: 1.1rem;
+            border: 2px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            background: rgba(0,0,0,0.3);
+            color: #fff;
+            margin: 20px 0;
+            font-family: monospace;
+        }
+
+        .hard-input:focus {
+            outline: none;
+            border-color: #ff6b35;
+        }
+
+        .attempts-text {
+            text-align: center;
+            color: #ff6b6b;
+            margin-bottom: 15px;
+        }
+
+        .button-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .button-row .btn {
+            flex: 1;
+        }
+
+        .btn-secondary {
+            background: rgba(255,255,255,0.1);
+            color: #888;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        /* Summary Screen */
+        .summary-screen {
+            display: none;
+            text-align: center;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .summary-title {
+            font-size: 2rem;
+            color: #00d26a;
+            margin-bottom: 10px;
+        }
+
+        .summary-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 30px 0;
+        }
+
+        .stat-box {
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffd700;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        /* XP Popup */
+        .xp-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ffd700;
+            pointer-events: none;
+            z-index: 2000;
+            animation: xpFloat 1s ease-out forwards;
+            text-shadow: 0 0 20px rgba(255, 215, 0, 0.8);
+        }
+
+        @keyframes xpFloat {
+            0% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -150%) scale(1.3); opacity: 0; }
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container {
+                padding: 70px 15px 90px;
+            }
+
+            .flashcard {
+                padding: 20px;
+                min-height: 350px;
+            }
+
+            .card-title {
+                font-size: 1.4rem;
+            }
+
+            .mcq-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+<base target="_blank">
+<base target="_blank">
+</head>
+<body>
+    <!-- Header Stats -->
+    <div class="header-stats">
+        <div class="stat-item xp">
+            <span>⚡</span>
+            <span id="xpDisplay">0 XP</span>
+        </div>
+        <div class="stat-item progress">
+            <span id="sessionProgress">Card 0/4</span>
+        </div>
+        <div class="stat-item streak">
+            <span>🔥</span>
+            <span id="streakDisplay">0</span>
+        </div>
+    </div>
+
+    <!-- XP Container -->
+    <div id="xpContainer"></div>
+
+    <div class="container">
+        <!-- Mode Selection -->
+        <div class="mode-screen" id="modeScreen">
+            <h1 class="welcome-title">Corporate Issuers</h1>
+            <p class="welcome-subtitle">Master the 6-9% weight with ADHD-optimized flows</p>
+
+            <div class="mode-grid">
+                <div class="mode-card" onclick="startLearningMode()">
+                    <div class="mode-icon">📖</div>
+                    <div class="mode-info">
+                        <h3>Learning Mode</h3>
+                        <p>4 flashcards with definitions → Quiz on those 4</p>
+                    </div>
+                </div>
+
+                <div class="mode-card" onclick="startRapidMode()">
+                    <div class="mode-icon">⚡</div>
+                    <div class="mode-info">
+                        <h3>Rapid Fire</h3>
+                        <p>10-second MCQ challenges. Speed + accuracy.</p>
+                    </div>
+                </div>
+
+                <div class="mode-card" onclick="startHardMode()">
+                    <div class="mode-icon">🔒</div>
+                    <div class="mode-info">
+                        <h3>Hard Challenge</h3>
+                        <p>Type formulas from memory. No hints.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Learning Flow -->
+        <div class="learning-screen" id="learningScreen">
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="learningProgress" style="width: 0%"></div>
+            </div>
+            <div class="card-counter" id="learningCounter">Learning Card 1 of 4</div>
+
+            <div class="flashcard" id="learningCard">
+                <!-- Content injected here -->
+            </div>
+        </div>
+
+        <!-- Quiz Flow -->
+        <div class="quiz-screen" id="quizScreen">
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="quizProgress" style="width: 0%"></div>
+            </div>
+            <div class="card-counter" id="quizCounter">Quiz Card 1 of 4</div>
+
+            <div class="quiz-question-box">
+                <div class="quiz-concept" id="quizConcept">Concept</div>
+                <div class="quiz-question" id="quizQuestion">Question text</div>
+            </div>
+
+            <div class="quiz-options" id="quizOptions">
+                <!-- Options injected here -->
+            </div>
+        </div>
+
+        <!-- Rapid Fire -->
+        <div class="rapid-screen" id="rapidScreen">
+            <div class="timer-circle">
+                <svg class="timer-svg" width="100" height="100">
+                    <circle class="timer-bg" cx="50" cy="50" r="42"></circle>
+                    <circle class="timer-progress" cx="50" cy="50" r="42" 
+                        stroke-dasharray="264" 
+                        stroke-dashoffset="0"
+                        id="rapidTimerCircle"></circle>
+                </svg>
+                <div class="timer-text" id="rapidTimerText">10</div>
+            </div>
+
+            <div class="quiz-question" id="rapidQuestion" style="text-align: center; font-size: 1.3rem;">
+                Question
+            </div>
+
+            <div class="mcq-grid" id="rapidOptions">
+                <!-- Options -->
+            </div>
+        </div>
+
+        <!-- Hard Mode -->
+        <div class="hard-screen" id="hardScreen">
+            <div class="quiz-question" id="hardPrompt" style="text-align: center; color: #ff6b6b; margin-bottom: 10px;">
+                Type the formula:
+            </div>
+
+            <div class="card-title" id="hardConcept" style="text-align: center; margin-bottom: 20px;">
+                Concept Name
+            </div>
+
+            <input type="text" class="hard-input" id="hardInput" placeholder="Type exact formula..." autocomplete="off">
+
+            <div class="attempts-text" id="attemptsText">3 attempts remaining</div>
+
+            <div class="button-row">
+                <button class="btn btn-primary" onclick="checkHardAnswer()">Submit</button>
+                <button class="btn btn-secondary" onclick="skipHard()">Skip</button>
+            </div>
+        </div>
+
+        <!-- Summary Screen -->
+        <div class="summary-screen" id="summaryScreen">
+            <div class="summary-title" id="summaryTitle">🎉 Session Complete!</div>
+            <div id="summarySubtitle">You learned 4 new concepts</div>
+
+            <div class="summary-stats">
+                <div class="stat-box">
+                    <div class="stat-number" id="correctCount">0/4</div>
+                    <div class="stat-label">Correct</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-number" id="xpEarned">+0</div>
+                    <div class="stat-label">XP Earned</div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary" onclick="returnToMenu()" style="width: 100%; margin-top: 20px;">
+                Continue →
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // DATA: Corporate Issuers
+        // ============================================
+        const cardDatabase = [
+            {
+                id: "WC-CCC",
+                concept: "Cash Conversion Cycle",
+                priority: "Critical",
+                definition: "The amount of time between an issuer paying its suppliers in cash and receiving cash from its customers.",
+                formula: "CCC = DIO + DSO - DPO",
+                formulaDetail: "Days Inventory Outstanding + Days Sales Outstanding - Days Payables Outstanding",
+                quiz: {
+                    question: "A retail company with a negative cash conversion cycle most likely:",
+                    options: [
+                        "Holds inventory for a long time",
+                        "Collects cash from customers before paying suppliers",
+                        "Has poor liquidity management",
+                        "Pays suppliers immediately"
+                    ],
+                    correct: 1,
+                    explanation: "Negative CCC means you collect from customers faster than you pay suppliers (retail model)."
+                }
+            },
+            {
+                id: "CapInv-NPV",
+                concept: "Net Present Value",
+                priority: "Critical",
+                definition: "The present value of an investment's cash inflows minus the present value of its cash outflows.",
+                formula: "NPV = Σ(CFt/(1+r)^t) - Initial Investment",
+                formulaDetail: "Sum of discounted cash flows minus upfront cost",
+                quiz: {
+                    question: "For independent projects, accept those with NPV:",
+                    options: [
+                        "Less than zero",
+                        "Greater than zero",
+                        "Equal to IRR",
+                        "Less than WACC"
+                    ],
+                    correct: 1,
+                    explanation: "Positive NPV creates value for shareholders."
+                }
+            },
+            {
+                id: "CapStr-WACC",
+                concept: "Weighted Average Cost of Capital",
+                priority: "Critical",
+                definition: "A weighted average of the after-tax required rates of return on a company's equity, debt, and preferred stock.",
+                formula: "WACC = (E/V)Re + (D/V)Rd(1-T)",
+                formulaDetail: "Weight of equity × cost of equity + Weight of debt × after-tax cost of debt",
+                quiz: {
+                    question: "In WACC, cost of debt is multiplied by (1-T) to reflect:",
+                    options: [
+                        "The debt tax shield benefit",
+                        "Financial distress costs",
+                        "Agency costs",
+                        "Flotation costs"
+                    ],
+                    correct: 0,
+                    explanation: "Interest is tax-deductible, creating a tax shield that reduces effective cost."
+                }
+            },
+            {
+                id: "CapStr-MM",
+                concept: "Modigliani-Miller Propositions",
+                priority: "Critical",
+                definition: "With perfect markets and no taxes, capital structure is irrelevant. With taxes, debt adds value through tax shields.",
+                formula: "MM I (no taxes): VL = VU | MM I (with taxes): VL = VU + tD",
+                formulaDetail: "Value of levered firm equals unlevered firm (no taxes) or plus tax shield (with taxes)",
+                quiz: {
+                    question: "According to MM Proposition I with taxes, optimal capital structure is:",
+                    options: [
+                        "100% equity",
+                        "50% debt, 50% equity",
+                        "100% debt",
+                        "No optimal structure"
+                    ],
+                    correct: 2,
+                    explanation: "With taxes but no bankruptcy costs, 100% debt maximizes firm value via tax shields."
+                }
+            },
+            {
+                id: "Gov-PrincipalAgent",
+                concept: "Principal-Agent Problem",
+                priority: "Critical",
+                definition: "An arrangement where an agent acts on behalf of a principal, creating potential conflicts when interests diverge.",
+                formula: "Agency Costs = Monitoring + Bonding + Residual Loss",
+                formulaDetail: "Costs to align manager (agent) behavior with shareholder (principal) interests",
+                quiz: {
+                    question: "Which is a principal-agent conflict?",
+                    options: [
+                        "Managers seek empire building at shareholder expense",
+                        "Customers want lower prices",
+                        "Suppliers want faster payment",
+                        "Regulators want more disclosure"
+                    ],
+                    correct: 0,
+                    explanation: "Empire building (expanding for prestige vs value) is classic agency conflict."
+                }
+            },
+            {
+                id: "CapInv-ROIC",
+                concept: "Return on Invested Capital",
+                priority: "Critical",
+                definition: "A measure of profitability relative to the amount of capital invested by equity and debtholders.",
+                formula: "ROIC = NOPAT / Invested Capital",
+                formulaDetail: "Net Operating Profit After Tax divided by (Debt + Equity - Cash)",
+                quiz: {
+                    question: "Value is created when ROIC is:",
+                    options: [
+                        "Less than WACC",
+                        "Greater than WACC",
+                        "Equal to NPV",
+                        "Negative"
+                    ],
+                    correct: 1,
+                    explanation: "ROIC > WACC means the company generates returns exceeding its cost of capital."
+                }
+            },
+            {
+                id: "CapInv-IRR",
+                concept: "Internal Rate of Return",
+                priority: "Critical",
+                definition: "The discount rate that makes the NPV of a project equal to zero.",
+                formula: "0 = Σ(CFt/(1+IRR)^t) - Initial Investment",
+                formulaDetail: "The rate where present value of inflows equals outflows",
+                quiz: {
+                    question: "When NPV and IRR conflict for mutually exclusive projects, prefer:",
+                    options: [
+                        "The project with higher IRR",
+                        "Always IRR",
+                        "The project with higher NPV",
+                        "The smaller project"
+                    ],
+                    correct: 2,
+                    explanation: "NPV directly measures value creation in dollar terms."
+                }
+            },
+            {
+                id: "CapInv-RealOptions",
+                concept: "Real Options",
+                priority: "High",
+                definition: "A right but not obligation to make future decisions that alter project cash flows.",
+                formula: "Project Value = NPV + Option Value",
+                formulaDetail: "Timing, Abandonment, Expansion, Flexibility options add strategic value",
+                quiz: {
+                    question: "The option to abandon a failing project is a:",
+                        options: [
+                        "Timing option",
+                        "Abandonment option",
+                        "Expansion option",
+                        "Flexibility option"
+                    ],
+                    correct: 1,
+                    explanation: "Abandonment option allows exit if performance is poor, limiting downside."
+                }
+            }
+        ];
+
+        // ============================================
+        // STATE
+        // ============================================
+        let xp = parseInt(localStorage.getItem('cfa_xp')) || 0;
+        let streak = parseInt(localStorage.getItem('cfa_streak')) || 0;
+        let lastStudyDate = localStorage.getItem('cfa_lastDate') || null;
+
+        // Session state
+        let sessionQueue = [];
+        let currentIndex = 0;
+        let sessionXP = 0;
+        let sessionCorrect = 0;
+        let attemptsLeft = 3;
+        let timerInterval = null;
+
+        // ============================================
+        // INITIALIZATION
+        // ============================================
+        function init() {
+            updateStats();
+            checkStreak();
+        }
+
+        function updateStats() {
+            document.getElementById('xpDisplay').textContent = xp + ' XP';
+            document.getElementById('streakDisplay').textContent = streak;
+        }
+
+        function checkStreak() {
+            const today = new Date().toDateString();
+            const yesterday = new Date(Date.now() - 86400000).toDateString();
+
+            if (lastStudyDate === today) {
+                // Already studied today
+            } else if (lastStudyDate === yesterday) {
+                // Continues streak
+            } else if (lastStudyDate !== null) {
+                streak = 0;
+                saveData();
+            }
+        }
+
+        function saveData() {
+            localStorage.setItem('cfa_xp', xp);
+            localStorage.setItem('cfa_streak', streak);
+            localStorage.setItem('cfa_lastDate', new Date().toDateString());
+        }
+
+        function addXP(amount) {
+            xp += amount;
+            sessionXP += amount;
+            updateStats();
+            showXPPopup('+' + amount + ' XP');
+        }
+
+        function showXPPopup(text) {
+            const container = document.getElementById('xpContainer');
+            const popup = document.createElement('div');
+            popup.className = 'xp-popup';
+            popup.textContent = text;
+            container.appendChild(popup);
+            setTimeout(() => popup.remove(), 1000);
+        }
+
+        // ============================================
+        // LEARNING MODE (4 Cards → Quiz on those 4)
+        // ============================================
+        function startLearningMode() {
+            // Select 4 random cards
+            sessionQueue = shuffleArray([...cardDatabase]).slice(0, 4);
+            currentIndex = 0;
+            sessionXP = 0;
+
+            document.getElementById('modeScreen').style.display = 'none';
+            document.getElementById('learningScreen').style.display = 'block';
+
+            showLearningCard();
+        }
+
+        function showLearningCard() {
+            const card = sessionQueue[currentIndex];
+            const progress = ((currentIndex) / 4) * 100;
+
+            document.getElementById('learningProgress').style.width = progress + '%';
+            document.getElementById('learningCounter').textContent = `Learning Card ${currentIndex + 1} of 4`;
+
+            const cardHtml = `
+                <div class="card-header">
+                    <div class="card-topic">Corporate Issuers</div>
+                    <div class="card-title">${card.concept}</div>
+                    <span class="priority-badge badge-${card.priority.toLowerCase()}">${card.priority}</span>
+                </div>
+
+                <div class="definition-section">
+                    <div class="section-label">Definition</div>
+                    <div class="definition-text">${card.definition}</div>
+                </div>
+
+                <div class="formula-section" id="formulaSection">
+                    <div class="section-label">Formula</div>
+                    <div class="formula-text">${card.formula}</div>
+                    <div class="formula-vars">${card.formulaDetail}</div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="revealBtn" onclick="revealFormula()">
+                        Reveal Formula 👁️
+                    </button>
+
+                    <div id="navButtons" style="display: none; flex-direction: column; gap: 12px;">
+                        <button class="btn btn-success" onclick="nextLearningCard()">
+                            ${currentIndex < 3 ? 'Next Card →' : 'Start Quiz 🎯'}
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('learningCard').innerHTML = cardHtml;
+        }
+
+        function revealFormula() {
+            document.getElementById('formulaSection').classList.add('visible');
+            document.getElementById('revealBtn').style.display = 'none';
+            document.getElementById('navButtons').style.display = 'flex';
+        }
+
+        function nextLearningCard() {
+            currentIndex++;
+            if (currentIndex < 4) {
+                showLearningCard();
+            } else {
+                startQuizOnLearnedCards();
+            }
+        }
+
+        // ============================================
+        // QUIZ ON LEARNED CARDS
+        // ============================================
+        function startQuizOnLearnedCards() {
+            currentIndex = 0;
+            sessionCorrect = 0;
+
+            document.getElementById('learningScreen').style.display = 'none';
+            document.getElementById('quizScreen').style.display = 'block';
+
+            showQuizCard();
+        }
+
+        function showQuizCard() {
+            const card = sessionQueue[currentIndex];
+            const progress = ((currentIndex) / 4) * 100;
+
+            document.getElementById('quizProgress').style.width = progress + '%';
+            document.getElementById('quizCounter').textContent = `Quiz Card ${currentIndex + 1} of 4`;
+            document.getElementById('sessionProgress').textContent = `Quiz ${currentIndex + 1}/4`;
+
+            document.getElementById('quizConcept').textContent = card.concept;
+            document.getElementById('quizQuestion').textContent = card.quiz.question;
+
+            const optionsHtml = card.quiz.options.map((opt, idx) => `
+                <button class="quiz-option" onclick="selectQuizAnswer(${idx}, ${card.quiz.correct})">
+                    ${opt}
+                </button>
+            `).join('');
+
+            document.getElementById('quizOptions').innerHTML = optionsHtml;
+        }
+
+        function selectQuizAnswer(selected, correct) {
+            const buttons = document.querySelectorAll('.quiz-option');
+            buttons.forEach(btn => btn.classList.add('disabled'));
+
+            if (selected === correct) {
+                buttons[selected].classList.add('correct');
+                sessionCorrect++;
+                addXP(10);
+            } else {
+                buttons[selected].classList.add('wrong');
+                buttons[correct].classList.add('correct');
+                addXP(3); // Participation XP
+            }
+
+            setTimeout(() => {
+                currentIndex++;
+                if (currentIndex < 4) {
+                    showQuizCard();
+                } else {
+                    showSummary();
+                }
+            }, 1500);
+        }
+
+        // ============================================
+        // RAPID FIRE MODE
+        // ============================================
+        function startRapidMode() {
+            sessionQueue = shuffleArray([...cardDatabase]);
+            currentIndex = 0;
+            sessionXP = 0;
+
+            document.getElementById('modeScreen').style.display = 'none';
+            document.getElementById('rapidScreen').style.display = 'block';
+
+            showRapidCard();
+        }
+
+        function showRapidCard() {
+            const card = sessionQueue[currentIndex];
+            const rapid = card.quiz; // Simplified rapid using quiz questions
+
+            document.getElementById('sessionProgress').textContent = `Rapid ${currentIndex + 1}`;
+            document.getElementById('rapidQuestion').textContent = rapid.question;
+
+            const optionsHtml = rapid.options.map((opt, idx) => `
+                <button class="quiz-option" onclick="selectRapidAnswer(${idx}, ${rapid.correct})" style="padding: 20px;">
+                    ${opt}
+                </button>
+            `).join('');
+
+            document.getElementById('rapidOptions').innerHTML = optionsHtml;
+
+            startTimer(10, rapid.correct);
+        }
+
+        function startTimer(seconds, correct) {
+            let remaining = seconds;
+            const circle = document.getElementById('rapidTimerCircle');
+            const text = document.getElementById('rapidTimerText');
+            const circumference = 264;
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                remaining--;
+                text.textContent = remaining;
+
+                const offset = circumference - (remaining / seconds) * circumference;
+                circle.style.strokeDashoffset = offset;
+
+                if (remaining <= 3) {
+                    circle.style.stroke = '#ff4757';
+                }
+
+                if (remaining <= 0) {
+                    clearInterval(timerInterval);
+                    handleRapidTimeout();
+                }
+            }, 1000);
+        }
+
+        function selectRapidAnswer(selected, correct) {
+            clearInterval(timerInterval);
+            const buttons = document.querySelectorAll('#rapidOptions .quiz-option');
+            buttons.forEach(btn => btn.style.pointerEvents = 'none');
+
+            if (selected === correct) {
+                buttons[selected].classList.add('correct');
+                addXP(12);
+            } else {
+                buttons[selected].classList.add('wrong');
+                buttons[correct].classList.add('correct');
+            }
+
+            setTimeout(() => {
+                currentIndex++;
+                if (currentIndex < sessionQueue.length) {
+                    showRapidCard();
+                } else {
+                    returnToMenu();
+                }
+            }, 1000);
+        }
+
+        function handleRapidTimeout() {
+            document.getElementById('rapidTimerText').textContent = '0';
+            showXPPopup("Time's up!");
+            setTimeout(() => {
+                currentIndex++;
+                if (currentIndex < sessionQueue.length) {
+                    showRapidCard();
+                } else {
+                    returnToMenu();
+                }
+            }, 1000);
+        }
+
+        // ============================================
+        // HARD MODE
+        // ============================================
+        function startHardMode() {
+            sessionQueue = shuffleArray([...cardDatabase.filter(c => c.formula)]);
+            currentIndex = 0;
+            sessionXP = 0;
+            attemptsLeft = 3;
+
+            document.getElementById('modeScreen').style.display = 'none';
+            document.getElementById('hardScreen').style.display = 'block';
+
+            showHardCard();
+        }
+
+        function showHardCard() {
+            const card = sessionQueue[currentIndex];
+            attemptsLeft = 3;
+
+            document.getElementById('sessionProgress').textContent = `Hard ${currentIndex + 1}`;
+            document.getElementById('hardConcept').textContent = card.concept;
+            document.getElementById('hardInput').value = '';
+            document.getElementById('attemptsText').textContent = attemptsLeft + ' attempts remaining';
+            document.getElementById('hardInput').focus();
+        }
+
+        function checkHardAnswer() {
+            const input = document.getElementById('hardInput').value.trim().toLowerCase();
+            const card = sessionQueue[currentIndex];
+            const correct = card.formula.toLowerCase();
+
+            const similarity = calculateSimilarity(input, correct);
+
+            if (similarity >= 0.8) {
+                addXP(25);
+                showXPPopup("🔓 Mastered! +25 XP");
+                nextHardCard();
+            } else {
+                attemptsLeft--;
+                document.getElementById('attemptsText').textContent = attemptsLeft + ' attempts remaining';
+                document.getElementById('hardInput').style.borderColor = '#ff4757';
+
+                if (attemptsLeft > 0) {
+                    showXPPopup("Try again!");
+                    document.getElementById('hardInput').value = '';
+                    document.getElementById('hardInput').focus();
+                } else {
+                    showXPPopup("Skipped");
+                    nextHardCard();
+                }
+            }
+        }
+
+        function skipHard() {
+            showXPPopup("Skipped");
+            nextHardCard();
+        }
+
+        function nextHardCard() {
+            currentIndex++;
+            if (currentIndex < Math.min(sessionQueue.length, 5)) {
+                showHardCard();
+            } else {
+                returnToMenu();
+            }
+        }
+
+        function calculateSimilarity(a, b) {
+            const matrix = [];
+            for (let i = 0; i <= b.length; i++) matrix[i] = [i];
+            for (let j = 0; j <= a.length; j++) matrix[0][j] = j;
+
+            for (let i = 1; i <= b.length; i++) {
+                for (let j = 1; j <= a.length; j++) {
+                    matrix[i][j] = b[i-1] === a[j-1] 
+                        ? matrix[i-1][j-1]
+                        : Math.min(matrix[i-1][j-1] + 1, matrix[i][j-1] + 1, matrix[i-1][j] + 1);
+                }
+            }
+
+            return 1 - matrix[b.length][a.length] / Math.max(a.length, b.length);
+        }
+
+        // ============================================
+        // SUMMARY & NAVIGATION
+        // ============================================
+        function showSummary() {
+            document.getElementById('quizScreen').style.display = 'none';
+            document.getElementById('summaryScreen').style.display = 'block';
+
+            document.getElementById('correctCount').textContent = sessionCorrect + '/4';
+            document.getElementById('xpEarned').textContent = '+' + sessionXP;
+
+            // Update streak if completed
+            if (sessionCorrect >= 2) {
+                const today = new Date().toDateString();
+                if (lastStudyDate !== today) {
+                    streak++;
+                    lastStudyDate = today;
+                    saveData();
+                    document.getElementById('summaryTitle').textContent = '🔥 Streak: ' + streak + ' days!';
+                }
+            }
+
+            updateStats();
+        }
+
+        function returnToMenu() {
+            saveData();
+            location.reload();
+        }
+
+        // ============================================
+        // UTILITIES
+        // ============================================
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Enter key support
+        document.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && document.getElementById('hardScreen').style.display === 'block') {
+                checkHardAnswer();
+            }
+        });
+
+        // Init
+        init();
+    </script>
+</body>
+</html>
